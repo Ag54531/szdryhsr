@@ -1,0 +1,10 @@
+{
+  "provider": "firebase",
+  "meow_api_key": "",
+  "meow_service": "fk",
+  "meow_country": "22",
+  "firebase_url": "https://amirrr-8a463-default-rtdb.firebaseio.com",
+  "scan_mode": "deepest",
+  "tabs": 5,
+  "speed": "normal"
+}
