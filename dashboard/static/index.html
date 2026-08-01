@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flipkart Sniper Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ─── Top Bar ──────────────────────────────────────────────────────────── -->
+<header class="top-bar">
+    <div class="top-bar-left">
+        <div class="logo">🛒</div>
+        <h1>Flipkart Sniper</h1>
+        <span class="version">v1.0</span>
+    </div>
+    <div class="top-bar-center">
+        <div class="gauge-group">
+            <div class="gauge" title="CPU Usage">
+                <svg viewBox="0 0 36 36" class="gauge-svg">
+                    <path class="gauge-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <path class="gauge-fill gauge-fill-cpu" id="cpuFill" stroke-dasharray="0,100"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                </svg>
+                <div class="gauge-label">
+                    <span class="gauge-value" id="cpuValue">0</span>
+                    <span class="gauge-unit">% CPU</span>
+                </div>
+            </div>
+            <div class="gauge" title="RAM Usage">
+                <svg viewBox="0 0 36 36" class="gauge-svg">
+                    <path class="gauge-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                    <path class="gauge-fill gauge-fill-ram" id="ramFill" stroke-dasharray="0,100"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                </svg>
+                <div class="gauge-label">
+                    <span class="gauge-value" id="ramValue">0</span>
+                    <span class="gauge-unit">% RAM</span>
+                </div>
+            </div>
+            <div class="browser-count-display" title="Open browser tabs">
+                <span class="browser-icon">🌐</span>
+                <span id="browsersOpen">0</span>
+            </div>
+        </div>
+    </div>
+    <div class="top-bar-right">
+        <div class="status-indicator" id="connectionStatus">
+            <span class="dot dot-disconnected"></span>
+            <span>Disconnected</span>
+        </div>
+        <div class="stats-pill">
+            <span class="stats-label">Fetched</span>
+            <span class="stats-value" id="statFetched">0</span>
+            <span class="stats-divider">|</span>
+            <span class="stats-label">Numbers</span>
+            <span class="stats-value stats-numbers" id="statNumbers">0</span>
+            <span class="stats-divider">|</span>
+            <span class="stats-label">OTP</span>
+            <span class="stats-value stats-otp" id="statOtp">0</span>
+            <span class="stats-divider">|</span>
+            <span class="stats-label">Logins</span>
+            <span class="stats-value stats-login" id="statLogin">0</span>
+            <span class="stats-divider">|</span>
+            <span class="stats-label">Used</span>
+            <span class="stats-value stats-used" id="statUsed">0</span>
+        </div>
+        <button class="btn-settings" id="openSettings" title="Settings">⚙️</button>
+    </div>
+</header>
+
+<!-- ─── Main Layout ───────────────────────────────────────────────────────── -->
+<main class="main-layout">
+
+    <!-- Left Panel -->
+    <aside class="left-panel">
+        <div class="left-panel-inner">
+
+            <!-- Provider -->
+            <div>
+                <div class="section-title">OTP Provider</div>
+                <div class="provider-selector">
+                    <button class="provider-btn active" id="btnProvMeow" data-prov="meow">
+                        📱 MeowSMS
+                    </button>
+                    <button class="provider-btn" id="btnProvFb" data-prov="firebase">
+                        🔥 Firebase
+                    </button>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Tabs -->
+            <div class="control-row">
+                <div class="control-label">Tabs (concurrent) — <span id="tabsHint" style="color:var(--accent-cyan)">2</span></div>
+                <div class="slider-row">
+                    <input type="range" id="tabsSlider" min="1" max="5" value="2" step="1">
+                    <span class="slider-val" id="tabsVal">2</span>
+                </div>
+                <div style="font-size:11px;color:var(--text-dim)">Low RAM? Keep at 1–2</div>
+            </div>
+
+            <!-- Speed -->
+            <div class="control-row">
+                <div class="control-label">Speed</div>
+                <div class="speed-buttons">
+                    <button class="speed-btn" data-speed="slow">🐢 Slow</button>
+                    <button class="speed-btn active" data-speed="normal">⚡ Normal</button>
+                    <button class="speed-btn" data-speed="fast">🚀 Fast</button>
+                </div>
+            </div>
+
+            <!-- Scan Mode (Firebase only) -->
+            <div class="control-row" id="scanModeRow">
+                <div class="control-label">Firebase Scan Mode</div>
+                <div class="scan-btns">
+                    <button class="scan-btn" data-scan="normal">Online</button>
+                    <button class="scan-btn active" data-scan="deep">Deep (5d)</button>
+                    <button class="scan-btn" data-scan="deepest">Deepest (20d)</button>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Start / Stop -->
+            <button class="btn-start" id="btnStart">▶ START</button>
+
+            <hr class="divider">
+
+            <!-- Balance (MeowSMS) -->
+            <div class="balance-bar" id="balanceBar">
+                <span class="balance-label">MeowSMS Balance</span>
+                <span class="balance-value" id="balanceVal" title="Click to refresh">—</span>
+            </div>
+
+            <!-- Used count -->
+            <div class="used-bar">
+                <span class="used-label">✅ Used Accounts</span>
+                <div class="used-actions">
+                    <span class="used-count" id="usedCount">0</span>
+                    <button class="btn-clear-used" id="btnClearUsed" title="Clear used.txt">Clear</button>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- Right Panel -->
+    <section class="right-panel">
+
+        <!-- Order Cards Grid -->
+        <div class="right-top" id="cardsGrid">
+            <div class="cards-empty" id="cardsEmpty">
+                <div class="cards-empty-icon">🛒</div>
+                <div class="cards-empty-text">Configure a provider and click <strong>START</strong></div>
+            </div>
+        </div>
+
+        <!-- Log Panel -->
+        <div class="log-panel">
+            <div class="log-header">
+                <span>📋 Live Log</span>
+                <button class="log-clear" id="btnLogClear">Clear</button>
+            </div>
+            <div class="log-body" id="logBody">
+                <div class="log-empty">Waiting for activity...</div>
+            </div>
+        </div>
+
+    </section>
+</main>
+
+<!-- ─── Settings Modal ────────────────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">⚙️ Settings</span>
+            <button class="modal-close" id="closeSettings">✕</button>
+        </div>
+        <div class="modal-body">
+
+            <!-- MeowSMS -->
+            <div class="modal-section-title">MeowSMS</div>
+            <div class="form-group">
+                <label class="form-label">API Key</label>
+                <input type="password" class="form-input" id="cfgMeowKey" placeholder="Enter MeowSMS API key">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Service Code</label>
+                <input type="text" class="form-input" id="cfgMeowService" placeholder="fk" value="fk">
+                <span class="form-hint">Flipkart service code on MeowSMS (usually "fk")</span>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Country Code</label>
+                <input type="text" class="form-input" id="cfgMeowCountry" placeholder="22" value="22">
+                <span class="form-hint">22 = India</span>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Firebase -->
+            <div class="modal-section-title">Firebase</div>
+            <div class="form-group">
+                <label class="form-label">Realtime DB URL</label>
+                <input type="text" class="form-input" id="cfgFbUrl"
+                    placeholder="https://your-project-default-rtdb.firebaseio.com">
+                <span class="form-hint">Your Firebase Realtime Database root URL (no trailing slash)</span>
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" id="cancelSettings">Cancel</button>
+            <button class="btn-primary" id="saveSettings">Save Settings</button>
+        </div>
+    </div>
+</div>
+
+<!-- ─── Failure Dialogs Container ─────────────────────────────────────────── -->
+<div class="failure-dialogs" id="failureDialogs"></div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
